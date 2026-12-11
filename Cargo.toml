@@ -1,0 +1,93 @@
+[package]
+# Published as `mcp-auto-sync` because `mcp-sync` is taken on crates.io. The binaries
+# and the library keep the `mcp-sync` / `mcp_sync` names.
+name = "mcp-auto-sync"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.91"
+description = "Keep MCP server configs and secrets in sync across Claude Code, Codex, Copilot CLI and more"
+license = "MIT"
+repository = "https://github.com/zeyadsobh/mcp-sync"
+readme = "README.md"
+keywords = ["mcp", "model-context-protocol", "sync", "secrets", "cli"]
+categories = ["command-line-utilities", "config", "development-tools"]
+# Ship only what's needed to build and understand the crate.
+include = [
+    "/src/**/*.rs",
+    "/examples/manifest.toml",
+    "/Cargo.toml",
+    "/Cargo.lock",
+    "/README.md",
+    "/CHANGELOG.md",
+    "/LICENSE",
+    "/SECURITY.md",
+]
+default-run = "mcp-sync"
+
+[package.metadata.docs.rs]
+# The library is internal (see src/lib.rs); build docs for every supported OS so the
+# per-OS modules show up.
+targets = ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc", "aarch64-apple-darwin"]
+
+[lib]
+name = "mcp_sync"
+path = "src/lib.rs"
+
+[[bin]]
+name = "mcp-sync"
+path = "src/main.rs"
+
+[[bin]]
+name = "mcp-sync-daemon"
+path = "src/bin/mcp_sync_daemon.rs"
+
+[dependencies]
+clap = { version = "4", features = ["derive", "env"] }
+dirs = "7"
+getrandom = "0.4"
+hex = "0.4"
+json5 = "1.3"
+keyring-core = "1"
+notify-debouncer-full = "0.8"
+rpassword = "7.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+serde_yaml_ng = "0.10"
+sha2 = "0.11"
+thiserror = "2"
+toml_edit = "0.25"
+tracing = "0.1"
+tracing-appender = "0.2"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std", "env-filter"] }
+
+[target.'cfg(windows)'.dependencies]
+tempfile = "3"
+windows-native-keyring-store = "1"
+windows-sys = { version = "0.101", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Console",
+    "Win32_System_IO",
+    "Win32_System_Pipes",
+    "Win32_System_Threading",
+] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+apple-native-keyring-store = { version = "1", features = ["keychain"] }
+libc = "0.2"
+
+[target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
+zbus-secret-service-keyring-store = { version = "1", features = ["crypto-rust"] }
+
+[target.'cfg(unix)'.dependencies]
+signal-hook = "0.4"
+
+[dev-dependencies]
+tempfile = "3"
+
+
+[profile.release]
+lto = "thin"
+strip = true
