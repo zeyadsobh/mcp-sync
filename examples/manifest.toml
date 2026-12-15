@@ -1,0 +1,55 @@
+# An example mcp-sync manifest.
+#
+# Copy it to ~/.agents/manifest.toml (%USERPROFILE%\.agents on Windows), then run
+# `mcp-sync sync --dry-run` to see what would change.
+#
+# Each server lists the clients it belongs to and has either a `command` (local)
+# or a `url` (remote). Write secrets as `${VAR}` and store the values with
+# `mcp-sync secret set <VAR>`.
+
+# A local server that every client gets.
+[servers.filesystem]
+clients = ["openclaw", "hermes", "copilot", "claude", "agy", "codex"]
+command = "npx"
+args = ["-y", "@modelcontextprotocol/server-filesystem", "C:/src"]
+
+# A local server with one ordinary setting and one secret.
+[servers.weather]
+clients = ["openclaw", "claude", "codex"]
+command = "uvx"
+args = ["weather-mcp"]
+
+[servers.weather.env]
+WEATHER_UNITS = "metric"                 # written to clients as-is
+WEATHER_API_KEY = "${WEATHER_API_KEY}"   # filled in from Credential Manager
+
+# Keys under ext.<client> go to that one client unchanged.
+[servers.weather.ext.openclaw]
+requestTimeoutMs = 45000
+
+# A remote server that takes a bearer token.
+[servers.github]
+clients = ["openclaw", "hermes", "copilot", "claude"]
+url = "https://api.githubcopilot.com/mcp/"
+transport = "http"
+
+[servers.github.headers]
+Authorization = "Bearer ${GITHUB_MCP_TOKEN}"
+
+[servers.github.ext.copilot]
+tools = ["*"]
+
+# A remote server that uses OAuth. OpenClaw and Hermes run the sign-in themselves.
+[servers.docs]
+clients = ["openclaw", "hermes"]
+url = "https://mcp.example.com/mcp"
+transport = "http"
+auth = "oauth"
+
+# A disabled server. Codex and Agy keep the entry but switch it off. Clients
+# without a disable flag would leave it out entirely.
+[servers.experimental]
+clients = ["codex", "agy"]
+enabled = false
+command = "node"
+args = ["C:/src/experimental-mcp/index.js"]
