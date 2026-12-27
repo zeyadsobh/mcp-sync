@@ -79,7 +79,7 @@ apple-native-keyring-store = { version = "1", features = ["keychain"] }
 libc = "0.2"
 
 [target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
-zbus-secret-service-keyring-store = { version = "1", features = ["crypto-rust"] }
+zbus-secret-service-keyring-store = { version = "2", features = ["crypto-rust"] }
 
 [target.'cfg(unix)'.dependencies]
 signal-hook = "0.4"
