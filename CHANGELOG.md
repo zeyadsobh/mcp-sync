@@ -4,7 +4,9 @@ Notable changes to this project are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
-Nothing yet.
+### Changed
+
+- The `secret set` prompt shows `*` for each character you type or paste.
 
 ## [0.1.0]
 

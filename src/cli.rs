@@ -93,7 +93,7 @@ pub enum DaemonAction {
 
 #[derive(Debug, Subcommand)]
 pub enum SecretAction {
-    /// Store or replace a secret, read from a hidden prompt or stdin
+    /// Store or replace a secret, read from a masked prompt or stdin
     Set {
         /// Secret variable name (`^[A-Z_][A-Z0-9_]*$`)
         var: String,
@@ -512,11 +512,14 @@ fn print_status_report(
     print_problems(report, err)
 }
 
-/// Read a secret value: from a hidden prompt when stdin is a terminal, otherwise the
+/// Read a secret value: from a masked prompt when stdin is a terminal, otherwise the
 /// first line of stdin. Secret values are never accepted on the command line.
 pub fn read_secret_from_stdin(var: &str) -> Result<String> {
     let value = if io::stdin().is_terminal() {
-        rpassword::prompt_password(format!("Enter value for {var}: "))?
+        let config = rpassword::ConfigBuilder::new()
+            .password_feedback_mask('*')
+            .build();
+        rpassword::prompt_password_with_config(format!("Enter value for {var}: "), config)?
     } else {
         let mut line = String::new();
         io::stdin().lock().read_line(&mut line)?;

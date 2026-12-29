@@ -58,7 +58,7 @@ mcp-sync sync --dry-run
 mcp-sync sync
 
 # See which secrets the manifest needs, then store them. The value is read from a
-# hidden prompt, never from the command line.
+# masked prompt, never from the command line.
 mcp-sync secret list
 mcp-sync secret set GITHUB_MCP_TOKEN
 
@@ -179,7 +179,7 @@ Any file that can hold a secret is first written to a temporary file next to it,
 
 The state file, `.mcp-sync-state.json`, holds salted SHA-256 hashes of secret values. It never holds the values themselves.
 
-`secret set` reads the value from a hidden prompt or from stdin, so it never appears in your shell history or the process list.
+`secret set` reads the value from a masked prompt (it shows `*` for each character) or from stdin, so it never appears in your shell history or the process list.
 
 ### Machines without a secret store
 
